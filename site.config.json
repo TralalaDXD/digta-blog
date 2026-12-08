@@ -1,0 +1,21 @@
+{
+  "name": "DIGTA Blog",
+  "tagline": "Catatan dari DIGTA",
+  "description": "Tutorial web statis, SEO dasar, desain kartu ucapan, dan catatan seputar membangun blog sendiri.",
+  "url": "",
+  "mainSite": "https://digta.my.id",
+  "menu": [
+    { "label": "Beranda", "href": "" },
+    { "label": "Artikel", "href": "#artikel" },
+    { "label": "Tentang", "href": "#tentang" },
+    { "label": "digta.my.id", "href": "https://digta.my.id", "button": true }
+  ],
+  "postsPerPage": 4,
+  "defaultColor": "#0D6EFD",
+  "topicColors": {
+    "Kustomisasi": "#0D6EFD",
+    "Desain": "#0F7B6C",
+    "Panduan": "#084298",
+    "Deploy": "#B35C00"
+  }
+}
