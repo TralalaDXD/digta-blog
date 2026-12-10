@@ -13,16 +13,37 @@ async function htmlFiles(dir) {
   return files;
 }
 
-// Add the targeted Sastra heading fix to each generated page.
+// Move the first standalone article image above the table of contents.
 for (const file of await htmlFiles(OUT)) {
   if (path.basename(file) === "404.html") continue;
   const relativeDir = path.relative(OUT, path.dirname(file));
   const depth = relativeDir ? relativeDir.split(path.sep).length : 0;
   const root = "../".repeat(depth);
-  const html = await readFile(file, "utf8");
-  if (!html.includes("assets/css/fixes.css")) {
-    await writeFile(file, html.replace("</head>", `  <link rel="stylesheet" href="${root}assets/css/fixes.css">\n</head>`));
+  let html = await readFile(file, "utf8");
+
+  if (html.includes('<div class="prose">')) {
+    const proseStart = html.indexOf('<div class="prose">');
+    const articleEnd = html.indexOf("</article>", proseStart);
+    if (articleEnd !== -1) {
+      const article = html.slice(0, articleEnd);
+      const imageMatch = article.match(/<p>\s*(<img\b[^>]*>)\s*<\/p>/);
+      if (imageMatch) {
+        const imageBlock = `<figure class="article-lead-image">${imageMatch[1]}</figure>`;
+        let updated = article.replace(imageMatch[0], "");
+        let insertAt = updated.indexOf('<details class="toc"');
+        if (insertAt === -1) insertAt = updated.indexOf('<div class="prose">');
+        if (insertAt !== -1) {
+          updated = `${updated.slice(0, insertAt)}${imageBlock}\n  ${updated.slice(insertAt)}`;
+          html = updated + html.slice(articleEnd);
+        }
+      }
+    }
   }
+
+  if (!html.includes("assets/css/fixes.css")) {
+    html = html.replace("</head>", `  <link rel="stylesheet" href="${root}assets/css/fixes.css">\n</head>`);
+  }
+  await writeFile(file, html);
 }
 
 // A deliberately minimal standalone 404: no site navigation or footer.
