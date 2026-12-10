@@ -1,0 +1,8 @@
+/* Fix header heading font: the previous `font:var(--hand)` declaration was invalid. */
+.is-sastra .art h1{
+  font-family:var(--hand);
+  font-size:clamp(40px,7vw,58px);
+  font-weight:700;
+  line-height:1.05;
+  text-align:center;
+}
