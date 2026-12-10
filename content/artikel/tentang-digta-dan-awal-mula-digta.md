@@ -1,5 +1,5 @@
 ---
-title: Tenatang DIGTA dan Awal mula DIGTA
+title: Tentang DIGTA dan Awal mula DIGTA
 description: Tentang DIGTA dan Awal mula Digta ahirnya resmi mengudara di internet.
 date: 2026-12-10
 topics: [Digta]

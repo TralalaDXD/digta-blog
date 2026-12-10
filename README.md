@@ -113,13 +113,29 @@ Beri satu baris kosong antara gambar dan paragraf berikutnya agar keduanya terpi
 
 ## Thumbnail dan gambar share
 
-Thumbnail dipakai untuk meta `og:image`, `twitter:image`, dan `image` di data terstruktur. Thumbnail **tidak ditampilkan** di halaman artikel. Urutan pemilihannya:
+Setiap artikel punya satu thumbnail. Thumbnail itu dipakai di **sampul kartu beranda** (artikel utama dan daftar) dan di meta share `og:image`, `twitter:image`, serta `image` di data terstruktur. Di halaman artikel sendiri thumbnail tidak ditampilkan. Urutan pemilihannya:
 
 1. `image` di front matter, jika diisi.
-2. Gambar **pertama** di isi artikel.
-3. Thumbnail default `src/assets/img/og-default.jpg` (dari `defaultImage` di `site.config.json`), jika artikel tidak punya gambar sama sekali.
+2. Gambar **pertama** di isi artikel. Contoh gambar di dalam blok kode atau `kode` diabaikan, begitu juga gambar lokal yang filenya tidak ada.
+3. **Gambar kategori** dari `topicImages` di `site.config.json`. Kategori dicek berurutan sesuai `topics`; yang pertama punya gambar dipakai.
+4. Thumbnail default `src/assets/img/og-default.jpg` (dari `defaultImage`).
 
-Beranda dan halaman 404 selalu memakai thumbnail default.
+Beranda dan halaman 404 sendiri selalu memakai thumbnail default untuk meta share.
+
+**Menambah gambar kategori:** simpan gambar di `src/assets/img/` (misalnya buat folder `kategori/`), lalu daftarkan di `site.config.json`:
+
+```json
+"topicImages": {
+  "Diary": "/assets/img/kategori/diary.webp",
+  "Digta": "/assets/img/kategori/digta.jpg"
+}
+```
+
+Nama kategori tidak peduli huruf besar/kecil. Ukuran yang disarankan 1200×630 px, WebP atau JPG, di bawah 150 KB. Kalau path salah atau file tidak ada, build menampilkan peringatan `! Gambar kategori … tidak ditemukan` dan artikel memakai gambar default; build tidak gagal.
+
+**Tampilan di beranda:** gambar dipotong mengisi kotak sampul (rasio 1200:630, `object-fit: cover`), dengan label kategori utama kecil di pojok kiri bawah. Gambar artikel utama dimuat segera, kartu lain dimuat saat digulir. Warna kategori (`topicColors`) tetap dipakai sebagai latar selama gambar dimuat. Pengaturannya ada di aturan `.cover` pada `style.css`. Untuk menghilangkan label kategori, hapus aturan `.cover span` dan bagian `<span>` di fungsi `cover()` pada `scripts/build.mjs`.
+
+Gambar artikel dipakai apa adanya (build tidak mengecilkan gambar), jadi kompres gambar sebelum diunggah agar beranda tetap ringan.
 
 **Mengganti thumbnail default:** timpa `src/assets/img/og-default.jpg` dengan gambar baru berukuran **1200×630 px**, format JPG atau PNG, di bawah 300 KB. Kalau nama filenya berbeda, ubah `defaultImage` dan `defaultImageAlt` di `site.config.json`.
 
@@ -212,6 +228,7 @@ Tampil di akhir artikel. Urutan dipilih dari jumlah kategori yang sama, lalu kat
 | `themeColor` | Warna bilah browser di ponsel. |
 | `defaultImage`, `defaultImageAlt` | Thumbnail default share dan teks alt-nya. |
 | `logoImage` | Logo publisher di data terstruktur (PNG). |
+| `topicImages` | Gambar thumbnail per kategori, dipakai jika artikel tidak punya gambar. |
 | `menu` | Menu navbar. `button: true` membuat tombol menonjol. |
 | `postsPerPage` | Jumlah artikel per halaman di beranda. |
 | `relatedPosts` | Jumlah artikel terkait. |
@@ -257,6 +274,7 @@ Semua path di halaman relatif, jadi aman di alamat dengan subfolder repo.
 - `dist/.assetsignore` untuk Cloudflare Workers.
 - Gambar contoh dikonversi dari PNG 1,8 MB ke WebP 140 KB.
 - Parser Markdown diganti pustaka **marked** (GFM): checklist, daftar bertingkat, tabel, coret, `_miring_`, `__tebal__`, escape, tautan otomatis, HTML mentah. Ditambahkan `package.json`; workflow GitHub dan Build command Cloudflare kini menjalankan `npm install`.
+- Thumbnail gambar di kartu beranda, dengan urutan: gambar artikel, gambar kategori (`topicImages`), lalu gambar default. Urutan yang sama dipakai untuk `og:image`. Deteksi gambar pertama kini mengabaikan contoh di blok kode.
 - Contoh artikel Diary: `content/artikel/catatan-pertama-di-blog-ini.md` (boleh dihapus).
 - Gaya Sastra (sub-Diary): isi full Caveat, rata tengah, patahan baris dipertahankan, tanpa daftar isi. Contoh: `content/artikel/sajak-hujan.md` (boleh dihapus).
 - Huruf besar di awal paragraf (drop cap) Diary dihapus; huruf pertama kembali normal.

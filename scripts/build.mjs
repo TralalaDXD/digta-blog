@@ -112,6 +112,23 @@ const DIARY = String(cfg.diary?.topic || "").toLowerCase();
 const SASTRA = String(cfg.diary?.literaryTopic || "").toLowerCase();
 const isOff = (v) => String(v).toLowerCase() === "false";
 
+// gambar kategori dari site.config.json -> topicImages, dicocokkan tanpa peduli huruf besar/kecil
+const topicImgs = new Map(Object.entries(cfg.topicImages || {}).map(([k, v]) => [k.toLowerCase(), v]));
+const warned = new Set();
+function topicImage(topics) {
+  for (const t of topics) {
+    const src = topicImgs.get(t.toLowerCase());
+    if (!src) continue;
+    const f = localFile(src);
+    if (f && !existsSync(f)) {
+      if (!warned.has(src)) { console.warn(`! Gambar kategori "${t}" tidak ditemukan: ${f}`); warned.add(src); }
+      continue;
+    }
+    return { src, alt: t };
+  }
+  return null;
+}
+
 const posts = [];
 for (const f of (await readdir(CONTENT)).filter((f) => f.endsWith(".md"))) {
   const { meta, body } = parseFront(await readFile(`${CONTENT}/${f}`, "utf8"));
@@ -126,10 +143,15 @@ for (const f of (await readdir(CONTENT)).filter((f) => f.endsWith(".md"))) {
   const html = markdown(body, ctx);
 
   // thumbnail: image di front matter -> gambar pertama di isi -> gambar default (hanya untuk meta)
-  const firstImg = body.match(/!\[([^\]]*)\]\(([^)\s]+)/);
-  const image = meta.image ? { src: meta.image, alt: meta.imageAlt || meta.title }
-    : firstImg ? { src: firstImg[2], alt: firstImg[1] || meta.title }
-    : { src: cfg.defaultImage, alt: cfg.defaultImageAlt || cfg.name, isDefault: true };
+  // gambar pertama yang benar-benar ada; contoh di blok kode atau `kode` diabaikan
+  const plain = body.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
+  const firstImg = [...plain.matchAll(/!\[([^\]]*)\]\(([^)\s]+)/g)]
+    .find((m) => { const f = localFile(m[2]); return !f || existsSync(f); });
+  // thumbnail (beranda + og:image): image di front matter -> gambar pertama di isi -> gambar kategori -> gambar default
+  const image = meta.image ? { src: meta.image, alt: meta.imageAlt || meta.title, from: "artikel" }
+    : firstImg ? { src: firstImg[2], alt: firstImg[1] || meta.title, from: "artikel" }
+    : (() => { const t = topicImage(topics); return t ? { ...t, from: "kategori" } : null; })()
+    || { src: cfg.defaultImage, alt: cfg.defaultImageAlt || cfg.name, from: "default" };
 
   posts.push({
     slug, title: meta.title || slug, date: meta.date || "1970-01-01", updated: meta.updated || "",
@@ -217,14 +239,20 @@ const publisher = () => ({
 });
 
 /* ---------- halaman beranda ---------- */
+// sampul kartu di beranda: gambar thumbnail + label kategori kecil
+function cover(p, first = false) {
+  const src = p.image.src, f = localFile(src), dim = f && imgSize(f);
+  const url = /^https?:|^\/\//.test(src) ? src : src.replace(/^\//, "");
+  return `<div class="cover" style="background-color:${color(p)}"><img src="${esc(url)}" alt=""${dim ? ` width="${dim.w}" height="${dim.h}"` : ""}${first ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"><span>${esc(p.topics[0])}</span></div>`;
+}
 function homePage() {
   const [latest] = posts;
   const cnt = {}; posts.forEach((p) => p.topics.forEach((t) => (cnt[t] = (cnt[t] || 0) + 1)));
   const feature = latest ? `<div class="wrap pull"><a class="feature" href="artikel/${latest.slug}/">
-  <div class="cover" style="background-color:${color(latest)}"><span>${esc(latest.topics[0])}</span></div>
+  ${cover(latest, true)}
   <div class="txt"><span class="pill new">Terbaru</span><h2>${esc(latest.title)}</h2><p>${esc(latest.description)}</p>${meta(latest)}</div></a></div>` : "";
   const items = posts.map((p) => `<a class="item"${p === latest ? ' data-latest="1"' : ""} href="artikel/${p.slug}/" data-topics="${esc(p.topics.join("|"))}" data-q="${esc((p.title + " " + p.description + " " + p.topics.join(" ")).toLowerCase())}">
-    <div class="cover" style="background-color:${color(p)}"><span>${esc(p.topics[0])}</span></div>
+    ${cover(p)}
     <div class="b">${meta(p)}<h3>${esc(p.title)}</h3><p>${esc(p.description)}</p></div></a>`).join("\n");
   const topics = [["Semua", posts.length], ...Object.entries(cnt)].map(([t, n]) => `<li><button type="button" data-t="${esc(t)}" aria-pressed="${t === "Semua"}"><span>${esc(t)}</span><span class="n">${n}</span></button></li>`).join("");
   const body = `<main>
