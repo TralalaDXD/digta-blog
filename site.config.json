@@ -11,7 +11,12 @@
   "defaultImage": "/assets/img/default.png",
   "defaultImageAlt": "DIGTA Blog, Catatan dari DIGTA",
   "logoImage": "/assets/img/apple-touch-icon.png",
-  "topicImages": {},
+  "topicImages": {
+    "Sastra": "/assets/img/kategori/sastra.png",
+    "Kostumisasi": "/assets/img/kategori/kostumisasi.png",
+    "Diary": "/assets/img/kategori/diary.png",
+    "Digta": "/assets/img/kategori/digta.png"
+  },
   "menu": [
     {
       "label": "Beranda",
@@ -49,10 +54,4 @@
     "Digta": "#7A2EC9",
     "Sastra": "#B0306A"
   }
-  "topicImages": {
-    "Sastra": "/assets/img/kategori/sastra.png",
-    "Kostumisasi": "/assets/img/kategori/kostumisasi.png",
-  "Diary": "/assets/img/kategori/diary.png",
-  "Digta": "/assets/img/kategori/digta.png"
-}
 }
