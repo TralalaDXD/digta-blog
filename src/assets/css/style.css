@@ -140,9 +140,14 @@ a{color:var(--link)}
 .is-diary .prose h2{font:700 32px/1.15 var(--hand);color:var(--diary)}
 .is-diary .prose h3{font:700 26px/1.2 var(--hand)}
 .is-diary .prose blockquote{font-style:italic;border-left-color:var(--diary)}
-.is-diary .prose > p:first-of-type::first-letter{font:700 3.1em/.8 var(--hand);float:left;margin:.08em .1em 0 0;color:var(--diary)}
 .is-diary .toc{border-left-color:var(--diary)}
 .is-diary .toc summary,.is-diary .related h2{font:700 24px/1.2 var(--hand)}
+
+/* sub-Diary Sastra: isi full tulisan tangan, baris sajak dipertahankan */
+.is-sastra .prose{font:500 24px/1.6 var(--hand);max-width:32em;margin-inline:auto;text-align:center}
+.is-sastra .prose p{margin:0 0 1.5em}
+.is-sastra .prose blockquote{font-style:normal}
+.is-sastra .prose img{margin-inline:auto;display:block}
 
 footer{background:var(--navy);color:rgba(255,255,255,.82);padding:26px 0 32px;font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}

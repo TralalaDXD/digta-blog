@@ -113,7 +113,7 @@ function markdown(md, ctx, top = true) {
     const p = [];
     while (i < L.length && L[i].trim() && !/^(```|#{1,4}\s|>|---+\s*$)/.test(L[i]) && !LI.test(L[i])) p.push(L[i++]);
     if (!p.length) p.push(L[i++]);
-    out.push(`<p>${inline(p.join(" "), ctx)}</p>`);
+    out.push(`<p>${ctx.breaks ? p.map((x) => inline(x, ctx)).join("<br>\n") : inline(p.join(" "), ctx)}</p>`);
   }
   return out.join("\n");
 }
@@ -123,6 +123,7 @@ const canon = new Map();
 const canonTopic = (t) => { const k = t.toLowerCase(); if (!canon.has(k)) canon.set(k, t); return canon.get(k); };
 const toList = (v) => [...new Set([].concat(v ?? []).map((s) => canonTopic(String(s).trim())).filter(Boolean))];
 const DIARY = String(cfg.diary?.topic || "").toLowerCase();
+const SASTRA = String(cfg.diary?.literaryTopic || "").toLowerCase();
 const isOff = (v) => String(v).toLowerCase() === "false";
 
 const posts = [];
@@ -132,7 +133,10 @@ for (const f of (await readdir(CONTENT)).filter((f) => f.endsWith(".md"))) {
   const slug = meta.slug || slugify(f.replace(/\.md$/, ""));
   const text = body.replace(/```[\s\S]*?```/g, " ").replace(/[#>*`\-\[\]()!]/g, " ");
   const words = text.split(/\s+/).filter(Boolean).length;
-  const ctx = { root: "../../", img: 0, ids: new Set(), heads: [] };
+  const topics = toList(meta.topics ?? meta.topic ?? "Lainnya");
+  const has = (t) => !!t && topics.some((x) => x.toLowerCase() === t);
+  const sastra = has(SASTRA);
+  const ctx = { root: "../../", img: 0, ids: new Set(), heads: [], breaks: sastra };
   const html = markdown(body, ctx);
 
   // thumbnail: image di front matter -> gambar pertama di isi -> gambar default (hanya untuk meta)
@@ -141,13 +145,12 @@ for (const f of (await readdir(CONTENT)).filter((f) => f.endsWith(".md"))) {
     : firstImg ? { src: firstImg[2], alt: firstImg[1] || meta.title }
     : { src: cfg.defaultImage, alt: cfg.defaultImageAlt || cfg.name, isDefault: true };
 
-  const topics = toList(meta.topics ?? meta.topic ?? "Lainnya");
   posts.push({
     slug, title: meta.title || slug, date: meta.date || "1970-01-01", updated: meta.updated || "",
     author: meta.author || cfg.author || cfg.name,
     topics, words, image, html, heads: ctx.heads,
     toc: !isOff(meta.toc), related: !isOff(meta.related),
-    diary: !!DIARY && topics.some((t) => t.toLowerCase() === DIARY),
+    diary: has(DIARY) || sastra, sastra,
     description: meta.description || text.replace(/\s+/g, " ").trim().slice(0, 155),
     minutes: Math.max(1, Math.round(words / 200)),
   });
@@ -268,7 +271,7 @@ ${feature}
 /* ---------- daftar isi & artikel terkait ---------- */
 function tocHtml(p) {
   const min = cfg.tocMinHeadings ?? 2;
-  if (!p.toc || p.heads.length < min) return "";
+  if (!p.toc || p.sastra || p.heads.length < min) return "";
   const tree = [];
   for (const x of p.heads) {
     if (x.n === 3 && tree.length) tree[tree.length - 1].kids.push(x);
@@ -322,7 +325,7 @@ ${relatedHtml(p)}
   const fonts = p.diary && cfg.diary?.fontsUrl
     ? `<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="${esc(cfg.diary.fontsUrl)}">\n` : "";
   return layout({ title: `${p.title} | ${cfg.name}`, desc: p.description, root: "../../", body, path: `artikel/${p.slug}/`, type: "article",
-    ld, image: p.image, article: p, bodyClass: p.diary ? "is-diary" : "", head: fonts });
+    ld, image: p.image, article: p, bodyClass: [p.diary && "is-diary", p.sastra && "is-sastra"].filter(Boolean).join(" "), head: fonts });
 }
 
 /* ---------- tulis dist ---------- */

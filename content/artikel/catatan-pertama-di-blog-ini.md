@@ -5,7 +5,7 @@ date: 2026-12-10
 topics: [Diary]
 ---
 
-Ini contoh artikel berkategori Diary. Begitu sebuah artikel punya topik `Diary`, tampilannya berubah sendiri: judul memakai huruf tulisan tangan Caveat, isi memakai huruf serif Lora, dan huruf pertama paragraf dibuat besar.
+Ini contoh artikel berkategori Diary. Begitu sebuah artikel punya topik `Diary`, tampilannya berubah sendiri: judul memakai huruf tulisan tangan Caveat dan isi memakai huruf serif Lora.
 
 ## Kenapa dibedakan
 

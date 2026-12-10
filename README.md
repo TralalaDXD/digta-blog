@@ -9,7 +9,7 @@ Blog statis tanpa framework dan tanpa dependensi. Artikel ditulis dalam Markdown
 3. [Menambah artikel](#menambah-artikel)
 4. [Thumbnail dan gambar share](#thumbnail-dan-gambar-share)
 5. [SEO on-page](#seo-on-page)
-6. [Font khusus kategori Diary](#font-khusus-kategori-diary)
+6. [Font khusus kategori Diary dan Sastra](#font-khusus-kategori-diary-dan-sastra)
 7. [Daftar isi otomatis](#daftar-isi-otomatis)
 8. [Artikel terkait](#artikel-terkait)
 9. [Pengaturan site.config.json](#pengaturan-siteconfigjson)
@@ -115,22 +115,45 @@ Jika `url` dikosongkan, canonical, og:url, og:image, dan sitemap **tidak** dibua
 
 Tips menulis: satu `#` judul sudah dibuat dari `title`, jadi mulai isi artikel dari `##`. Tulis `description` yang unik di setiap artikel, dan isi teks alt untuk setiap gambar.
 
-## Font khusus kategori Diary
+## Font khusus kategori Diary dan Sastra
 
-Artikel yang punya topik `Diary` (di posisi mana pun dalam `topics`) otomatis mendapat class `is-diary` di `<body>`:
+Ada dua gaya untuk tulisan personal, dipicu oleh kategori di `topics`:
 
-- Judul artikel, subjudul, daftar isi, dan "Artikel terkait" memakai huruf tulisan tangan **Caveat**.
-- Isi artikel memakai huruf serif **Lora** dengan jarak baris lebih lega.
-- Huruf pertama paragraf pertama dibuat besar, dan warna aksen ungu (`--diary`).
+| Penulisan | Gaya |
+|---|---|
+| `topics: [Diary]` | **Diary biasa** (cerita/prosa): judul, subjudul, daftar isi, dan "Artikel terkait" memakai huruf tulisan tangan **Caveat**; isi memakai huruf serif **Lora** dengan jarak baris lega; warna aksen ungu. |
+| `topics: [Diary, Sastra]` atau `topics: [Sastra]` | **Sastra** (sajak/puisi): seperti Diary, tetapi isi **full Caveat** 24 px, rata tengah, kolom lebih sempit, **patahan baris dipertahankan**, dan **tanpa daftar isi**. |
 
-Font dimuat dari Google Fonts **hanya di halaman Diary**, jadi halaman lain tetap ringan.
+Posisi kategori dalam `topics` bebas. Artikel dengan `Sastra` saja otomatis mendapat gaya Sastra.
+
+Font dimuat dari Google Fonts lewat **satu** tautan (Caveat dan Lora sekaligus), **hanya di halaman Diary/Sastra**, jadi halaman lain tetap ringan. Browser hanya mengunduh font yang benar-benar terpakai.
+
+**Menulis sajak:**
+
+```markdown
+---
+title: Hujan di Jendela
+date: 2026-12-11
+topics: [Diary, Sastra]
+---
+
+Hujan turun pelan
+di jendela yang lupa ditutup
+
+Lalu sunyi datang
+duduk di kursi sebelah
+```
+
+Satu baris di file menjadi satu baris di halaman, dan baris kosong menjadi jeda antarbait. Jangan awali baris sajak dengan `-`, `*`, `>`, atau angka diikuti titik, karena baris seperti itu terbaca sebagai daftar atau kutipan.
 
 **Mengubah:**
 
-- Nama kategori pemicu: `diary.topic` di `site.config.json` (mis. `"Jurnal"`).
-- Font: ganti `diary.fontsUrl` dengan tautan Google Fonts lain, lalu ubah `--hand` dan `--serif` di bagian "artikel kategori Diary" pada `style.css`.
-- Warna aksen: `--diary` di bagian yang sama (ada versi terang dan gelap).
-- Menghilangkan huruf besar di awal: hapus aturan `::first-letter` di bagian tersebut.
+- Nama kategori pemicu: `diary.topic` (bawaan `Diary`) dan `diary.literaryTopic` (bawaan `Sastra`) di `site.config.json`, misalnya diganti `Jurnal` atau `Puisi`.
+- Font: ganti `diary.fontsUrl` dengan tautan Google Fonts lain, lalu ubah `--hand` (tulisan tangan) dan `--serif` (isi Diary) di bagian "artikel kategori Diary" pada `style.css`.
+- Isi Diary biasa memakai font bawaan blog, bukan Lora: hapus `font-family:var(--serif);` dari aturan `.is-diary .prose`.
+- Sastra tidak rata tengah: hapus `;text-align:center` di aturan `.is-sastra .prose` (bagian "sub-Diary Sastra" di `style.css`).
+- Ukuran huruf Sastra: ubah `24px` di aturan yang sama.
+- Warna aksen: `--diary` di bagian Diary (ada versi terang dan gelap). Warna sampul di beranda: `topicColors` di `site.config.json`.
 
 **Self-host (tanpa Google Fonts):** taruh file `.woff2` di `src/assets/fonts/`, tambahkan `@font-face` untuk Caveat dan Lora di `style.css`, lalu kosongkan `diary.fontsUrl` (`""`).
 
@@ -140,6 +163,7 @@ Dibuat dari judul `##` dan `###` artikel, tampil di bawah judul artikel dalam ko
 
 - Batas minimum judul: `tocMinHeadings` di `site.config.json` (bawaan 2). Artikel dengan judul lebih sedikit tidak menampilkan daftar isi.
 - Mematikan untuk satu artikel: `toc: false` di front matter.
+- Artikel Sastra tidak pernah menampilkan daftar isi.
 - Tampilan: bagian "daftar isi otomatis" di `style.css`.
 
 ## Artikel terkait
@@ -166,7 +190,7 @@ Tampil di akhir artikel. Urutan dipilih dari jumlah kategori yang sama, lalu kat
 | `postsPerPage` | Jumlah artikel per halaman di beranda. |
 | `relatedPosts` | Jumlah artikel terkait. |
 | `tocMinHeadings` | Jumlah judul minimum agar daftar isi tampil. |
-| `diary.topic`, `diary.fontsUrl` | Kategori pemicu gaya Diary dan tautan font-nya. |
+| `diary.topic`, `diary.literaryTopic`, `diary.fontsUrl` | Kategori pemicu gaya Diary dan Sastra, serta tautan font-nya. |
 | `defaultColor`, `topicColors` | Warna sampul per kategori di beranda. |
 
 ## Kustomisasi tampilan
@@ -203,10 +227,12 @@ Semua path di halaman relatif, jadi aman di alamat dengan subfolder repo.
 - Gambar otomatis diberi `width`/`height`; gambar pertama dimuat segera, sisanya lazy.
 - Id judul dijamin unik dalam satu artikel.
 - Daftar isi otomatis dan artikel terkait.
-- Gaya khusus kategori Diary (Caveat + Lora).
+- Gaya khusus kategori Diary (judul Caveat, isi Lora).
 - `dist/.assetsignore` untuk Cloudflare Workers.
 - Gambar contoh dikonversi dari PNG 1,8 MB ke WebP 140 KB.
 - Contoh artikel Diary: `content/artikel/catatan-pertama-di-blog-ini.md` (boleh dihapus).
+- Gaya Sastra (sub-Diary): isi full Caveat, rata tengah, patahan baris dipertahankan, tanpa daftar isi. Contoh: `content/artikel/sajak-hujan.md` (boleh dihapus).
+- Huruf besar di awal paragraf (drop cap) Diary dihapus; huruf pertama kembali normal.
 
 ## Catatan
 
