@@ -1,20 +1,39 @@
 # DIGTA Blog
 
-Blog statis tanpa framework dan tanpa dependensi. Artikel ditulis dalam Markdown, lalu script build membuat HTML-nya, termasuk daftar artikel di beranda. Bisa di-deploy ke **Cloudflare Workers** dan **GitHub Pages** dari kode yang sama.
+Blog statis tanpa framework dan tanpa dependensi. Artikel ditulis dalam Markdown, lalu `scripts/build.mjs` membuat semua HTML-nya, lengkap dengan meta SEO, data terstruktur, sitemap, daftar isi, dan artikel terkait. Bisa di-deploy ke **Cloudflare Workers** dan **GitHub Pages** dari kode yang sama.
+
+## Daftar isi
+
+1. [Struktur](#struktur)
+2. [Perintah](#perintah)
+3. [Menambah artikel](#menambah-artikel)
+4. [Thumbnail dan gambar share](#thumbnail-dan-gambar-share)
+5. [SEO on-page](#seo-on-page)
+6. [Font khusus kategori Diary](#font-khusus-kategori-diary)
+7. [Daftar isi otomatis](#daftar-isi-otomatis)
+8. [Artikel terkait](#artikel-terkait)
+9. [Pengaturan site.config.json](#pengaturan-siteconfigjson)
+10. [Kustomisasi tampilan](#kustomisasi-tampilan)
+11. [Deploy dan file yang tidak ikut terdeploy](#deploy-dan-file-yang-tidak-ikut-terdeploy)
+12. [Riwayat perubahan](#riwayat-perubahan)
 
 ## Struktur
 
 ```
 digta-blog/
-├─ site.config.json            Nama, tagline, menu, warna kategori, jumlah artikel per halaman, url final
+├─ site.config.json            Nama, url, menu, warna kategori, thumbnail default, font Diary, dll.
 ├─ scripts/build.mjs           Pembuat situs (node scripts/build.mjs)
 ├─ content/artikel/*.md        Artikel (satu file = satu artikel)
 ├─ src/assets/
 │  ├─ css/style.css            Warna dan tampilan (variabel di bagian atas)
 │  ├─ js/site.js               Tema terang/gelap, menu, pencarian, filter, halaman
-│  └─ img/                     digta-blog-lockup.svg dan digta-icon.svg
+│  └─ img/
+│     ├─ digta-blog-lockup.svg Logo navbar (versi gelap dibuat otomatis saat build)
+│     ├─ digta-icon.svg        Favicon
+│     ├─ apple-touch-icon.png  Ikon 180×180 untuk iPhone dan logo publisher di data terstruktur
+│     └─ og-default.jpg        Thumbnail default share, 1200×630
 ├─ public/                     File yang disalin apa adanya ke akar situs (mis. CNAME)
-├─ wrangler.jsonc              Konfigurasi Cloudflare Workers
+├─ wrangler.jsonc              Konfigurasi Cloudflare Workers (hanya mengunggah dist/)
 ├─ .github/workflows/pages.yml Deploy GitHub Pages
 └─ dist/                       Hasil build (dibuat otomatis, tidak di-commit)
 ```
@@ -30,12 +49,12 @@ Membuka `dist/index.html` langsung dengan `file://` tidak disarankan. Gunakan se
 
 ## Menambah artikel
 
-Buat `content/artikel/nama-artikel.md`:
+Buat `content/artikel/nama-artikel.md`. Nama file menjadi alamat artikel: `resep-kopi.md` tampil di `/artikel/resep-kopi/`.
 
 ```markdown
 ---
 title: Judul Artikel
-description: Ringkasan satu atau dua kalimat.
+description: Ringkasan satu atau dua kalimat (ideal 120–155 karakter).
 date: 2026-12-10
 topics: [Panduan, Desain]
 ---
@@ -43,26 +62,153 @@ topics: [Panduan, Desain]
 Isi artikel dalam Markdown.
 ```
 
-Opsi lain: `draft: true` (tidak diterbitkan) dan `slug: alamat-sendiri`. Kategori pertama di `topics` adalah kategori utama (warna sampul dan breadcrumb). Gambar: `![alt](/assets/img/foto.webp "judul")`. Tanda `/` di awal berarti folder `src/assets/`.
+Semua field yang dikenali:
 
-Markdown yang didukung: judul, paragraf, tebal, miring, daftar, kutipan, blok kode, tautan, gambar, dan garis pemisah. HTML mentah dan tabel belum didukung.
+| Field | Wajib | Fungsi |
+|---|---|---|
+| `title` | ya | Judul artikel, juga dipakai di `<title>` dan Open Graph. |
+| `description` | disarankan | Ringkasan di daftar artikel, meta description, dan share. Jika kosong, diambil 155 huruf pertama isi. |
+| `date` | ya | Tanggal terbit `TAHUN-BULAN-TANGGAL`. Artikel diurutkan dari yang terbaru. |
+| `topics` | disarankan | Satu atau beberapa kategori. Kategori **pertama** adalah kategori utama (warna sampul, breadcrumb, `article:section`). |
+| `updated` | tidak | Tanggal diperbarui. Tampil sebagai "Diperbarui …" dan dipakai di `dateModified` serta `lastmod` sitemap. |
+| `image` | tidak | Thumbnail share khusus, mis. `/assets/img/sampul-kopi.jpg`. Lihat bagian thumbnail. |
+| `imageAlt` | tidak | Teks alternatif untuk `image`. Jika kosong, memakai judul. |
+| `author` | tidak | Nama penulis. Jika kosong, memakai `author` di `site.config.json`. |
+| `toc` | tidak | `toc: false` untuk mematikan daftar isi di artikel ini. |
+| `related` | tidak | `related: false` untuk mematikan artikel terkait di artikel ini. |
+| `draft` | tidak | `draft: true` membuat artikel tidak diterbitkan. |
+| `slug` | tidak | Alamat sendiri, menggantikan nama file. |
 
-## Kustomisasi cepat
+Gambar di isi: `![alt](/assets/img/foto.webp "judul")`. Tanda `/` di awal berarti folder `src/assets/`. Simpan gambar di `src/assets/img/`, sebaiknya WebP dan lebar maksimal sekitar 1600 px.
 
-- **Logo:** timpa dua file SVG di `src/assets/img/`. Versi gelap logo dibuat otomatis saat build (lihat artikel contoh).
+Build otomatis menambahkan `width` dan `height` asli pada gambar PNG, JPG, GIF, dan WebP lokal (mencegah tata letak bergeser). Gambar pertama dimuat segera (`fetchpriority="high"`), gambar berikutnya dimuat saat digulir (`loading="lazy"`).
+
+Markdown yang didukung: judul, paragraf, tebal, miring, daftar, kutipan, blok kode, tautan, gambar, dan garis pemisah. HTML mentah dan tabel belum didukung. Beri satu baris kosong antara gambar dan paragraf berikutnya agar keduanya terpisah.
+
+## Thumbnail dan gambar share
+
+Thumbnail dipakai untuk meta `og:image`, `twitter:image`, dan `image` di data terstruktur. Thumbnail **tidak ditampilkan** di halaman artikel. Urutan pemilihannya:
+
+1. `image` di front matter, jika diisi.
+2. Gambar **pertama** di isi artikel.
+3. Thumbnail default `src/assets/img/og-default.jpg` (dari `defaultImage` di `site.config.json`), jika artikel tidak punya gambar sama sekali.
+
+Beranda dan halaman 404 selalu memakai thumbnail default.
+
+**Mengganti thumbnail default:** timpa `src/assets/img/og-default.jpg` dengan gambar baru berukuran **1200×630 px**, format JPG atau PNG, di bawah 300 KB. Kalau nama filenya berbeda, ubah `defaultImage` dan `defaultImageAlt` di `site.config.json`.
+
+Catatan format: WhatsApp dan Facebook tidak membaca SVG untuk gambar share. Untuk `image` khusus, JPG atau PNG paling aman; WebP sudah didukung sebagian besar platform tetapi kadang gagal di WhatsApp versi lama.
+
+Setelah deploy, periksa hasil share lewat [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) dan [Rich Results Test](https://search.google.com/test/rich-results). WhatsApp menyimpan cache pratinjau, jadi perubahan gambar bisa baru terlihat beberapa hari kemudian.
+
+## SEO on-page
+
+Yang dibuat otomatis oleh build (selama `url` di `site.config.json` terisi):
+
+- **Semua halaman:** `<title>`, meta description, `robots` (`max-image-preview:large`), canonical, Open Graph lengkap (url, title, description, type, site_name, locale, image beserta ukuran dan alt), Twitter Card `summary_large_image`, `theme-color`, favicon SVG, dan apple-touch-icon.
+- **Beranda:** JSON-LD `WebSite` dan `Blog` (beserta publisher dan 10 artikel terbaru).
+- **Artikel:** JSON-LD `BlogPosting` (headline, description, image, datePublished, dateModified, author, publisher dengan logo, articleSection, keywords, wordCount) dan `BreadcrumbList`; meta `article:published_time`, `article:modified_time`, `article:section`, `article:tag`, dan `author`; id unik di setiap judul.
+- **Halaman 404:** `noindex`.
+- **robots.txt** dan **sitemap.xml** dengan `lastmod` (memakai `updated` jika ada).
+
+Jika `url` dikosongkan, canonical, og:url, og:image, dan sitemap **tidak** dibuat. Jangan kosongkan untuk situs produksi.
+
+Tips menulis: satu `#` judul sudah dibuat dari `title`, jadi mulai isi artikel dari `##`. Tulis `description` yang unik di setiap artikel, dan isi teks alt untuk setiap gambar.
+
+## Font khusus kategori Diary
+
+Artikel yang punya topik `Diary` (di posisi mana pun dalam `topics`) otomatis mendapat class `is-diary` di `<body>`:
+
+- Judul artikel, subjudul, daftar isi, dan "Artikel terkait" memakai huruf tulisan tangan **Caveat**.
+- Isi artikel memakai huruf serif **Lora** dengan jarak baris lebih lega.
+- Huruf pertama paragraf pertama dibuat besar, dan warna aksen ungu (`--diary`).
+
+Font dimuat dari Google Fonts **hanya di halaman Diary**, jadi halaman lain tetap ringan.
+
+**Mengubah:**
+
+- Nama kategori pemicu: `diary.topic` di `site.config.json` (mis. `"Jurnal"`).
+- Font: ganti `diary.fontsUrl` dengan tautan Google Fonts lain, lalu ubah `--hand` dan `--serif` di bagian "artikel kategori Diary" pada `style.css`.
+- Warna aksen: `--diary` di bagian yang sama (ada versi terang dan gelap).
+- Menghilangkan huruf besar di awal: hapus aturan `::first-letter` di bagian tersebut.
+
+**Self-host (tanpa Google Fonts):** taruh file `.woff2` di `src/assets/fonts/`, tambahkan `@font-face` untuk Caveat dan Lora di `style.css`, lalu kosongkan `diary.fontsUrl` (`""`).
+
+## Daftar isi otomatis
+
+Dibuat dari judul `##` dan `###` artikel, tampil di bawah judul artikel dalam kotak yang bisa dilipat. `###` menjadi sub-daftar dari `##` di atasnya.
+
+- Batas minimum judul: `tocMinHeadings` di `site.config.json` (bawaan 2). Artikel dengan judul lebih sedikit tidak menampilkan daftar isi.
+- Mematikan untuk satu artikel: `toc: false` di front matter.
+- Tampilan: bagian "daftar isi otomatis" di `style.css`.
+
+## Artikel terkait
+
+Tampil di akhir artikel. Urutan dipilih dari jumlah kategori yang sama, lalu kategori utama yang sama, lalu tanggal terbaru. Jika artikel lain belum cukup mirip, sisanya diisi artikel terbaru.
+
+- Jumlah: `relatedPosts` di `site.config.json` (bawaan 3, `0` untuk mematikan di semua artikel).
+- Mematikan untuk satu artikel: `related: false` di front matter.
+- Tampilan: bagian "artikel terkait" di `style.css`.
+
+## Pengaturan site.config.json
+
+| Kunci | Fungsi |
+|---|---|
+| `name`, `tagline`, `description` | Nama blog, judul beranda, dan deskripsi situs. |
+| `url` | Alamat final tanpa `/` di akhir, mis. `https://blog.digta.my.id`. Wajib untuk SEO. |
+| `mainSite` | Situs utama (tautan footer, `url` publisher). |
+| `author` | Penulis bawaan artikel dan nama publisher. |
+| `locale`, `timezone` | `og:locale` dan zona waktu tanggal terbit (bawaan `id_ID`, `+07:00`). |
+| `themeColor` | Warna bilah browser di ponsel. |
+| `defaultImage`, `defaultImageAlt` | Thumbnail default share dan teks alt-nya. |
+| `logoImage` | Logo publisher di data terstruktur (PNG). |
+| `menu` | Menu navbar. `button: true` membuat tombol menonjol. |
+| `postsPerPage` | Jumlah artikel per halaman di beranda. |
+| `relatedPosts` | Jumlah artikel terkait. |
+| `tocMinHeadings` | Jumlah judul minimum agar daftar isi tampil. |
+| `diary.topic`, `diary.fontsUrl` | Kategori pemicu gaya Diary dan tautan font-nya. |
+| `defaultColor`, `topicColors` | Warna sampul per kategori di beranda. |
+
+## Kustomisasi tampilan
+
+- **Logo:** timpa dua file SVG di `src/assets/img/`. Versi gelap logo dibuat otomatis saat build (daftar warnanya ada di bagian "versi gelap logo" pada `scripts/build.mjs`). Ganti juga `apple-touch-icon.png` (180×180).
 - **Warna:** ubah variabel di bagian atas `src/assets/css/style.css`.
 - **Menu, nama, tagline, kategori:** `site.config.json`.
-- **SEO:** isi `url` di `site.config.json` (misalnya `https://blog.digta.my.id`) agar sitemap, canonical, dan Open Graph dibuat.
 
-## Deploy
+## Deploy dan file yang tidak ikut terdeploy
 
 **Cloudflare Workers:** hubungkan repo di dashboard, lalu isi Build command `node scripts/build.mjs` dan Deploy command `npx wrangler deploy`.
 
-**GitHub Pages:** Settings, Pages, Source, **GitHub Actions**. Untuk domain sendiri, buat `public/CNAME` berisi nama domain.
+`wrangler.jsonc` hanya mengunggah folder `dist/`. Jadi `content/`, `scripts/`, `README.md`, `site.config.json`, dan `.github/` tidak pernah ikut terdeploy. Sebagai pengaman tambahan, build menulis `dist/.assetsignore` yang mengecualikan file berikut walau sempat tersalin ke `dist/`:
 
-Semua path relatif, jadi aman di alamat dengan subfolder repo.
+```
+.assetsignore  .DS_Store  Thumbs.db  *.md  *.map  *.psd  *.ai  *.fig  *.xcf  *.sketch
+```
+
+Untuk menambah pengecualian, ubah daftar di bagian akhir `scripts/build.mjs` (baris yang menulis `.assetsignore`). Formatnya sama seperti `.gitignore`. Hindari menyimpan file sumber desain di `src/assets/`, karena isi folder itu disalin ke `dist/`.
+
+**GitHub Pages:** Settings, Pages, Source, **GitHub Actions**. Untuk domain sendiri, buat `public/CNAME` berisi nama domain. Canonical tetap mengarah ke `url` di `site.config.json`, jadi mesin pencari tahu alamat utamanya.
+
+Semua path di halaman relatif, jadi aman di alamat dengan subfolder repo.
+
+## Riwayat perubahan
+
+**Desember 2026**
+
+- `url` diisi `https://blog.digta.my.id`, sehingga canonical, og:url, og:image, dan sitemap aktif.
+- Meta SEO lengkap: robots, Open Graph image, Twitter Card, `og:locale`, meta `article:*`, `theme-color`, apple-touch-icon, `noindex` di 404.
+- JSON-LD diperluas: `WebSite`, `Blog`, `BlogPosting` lengkap, dan `BreadcrumbList`.
+- Thumbnail share: field `image`, gambar pertama artikel, atau `og-default.jpg` (baru, 1200×630).
+- Field front matter baru: `image`, `imageAlt`, `updated`, `author`, `toc`, `related`.
+- Gambar otomatis diberi `width`/`height`; gambar pertama dimuat segera, sisanya lazy.
+- Id judul dijamin unik dalam satu artikel.
+- Daftar isi otomatis dan artikel terkait.
+- Gaya khusus kategori Diary (Caveat + Lora).
+- `dist/.assetsignore` untuk Cloudflare Workers.
+- Gambar contoh dikonversi dari PNG 1,8 MB ke WebP 140 KB.
+- Contoh artikel Diary: `content/artikel/catatan-pertama-di-blog-ini.md` (boleh dihapus).
 
 ## Catatan
 
-- Artikel di folder `content/artikel/` hanya contoh tentang kustomisasi blog ini. Hapus atau ganti dengan tulisan Anda.
-- Belum ada: RSS, halaman per topik, gaya khusus (diary atau sajak), dan tabel Markdown.
+- Artikel di `content/artikel/` hanya contoh tentang kustomisasi blog ini. Hapus atau ganti dengan tulisan Anda.
+- Belum ada: RSS, halaman statis per topik, tombol bagikan, dan tabel Markdown.

@@ -4,7 +4,8 @@ description: Dua file SVG di folder aset cukup ditimpa, dan versi gelap logo dib
 date: 2026-12-08
 topics: [Kustomisasi, Desain]
 ---
-![Panduan mengganti logo DIGTA](/assets/img/menambahkan-gambar-di-markdown.png "Tutorial Logo DIGTA")
+![Panduan mengganti logo DIGTA](/assets/img/menambahkan-gambar-di-markdown.webp "Tutorial Logo DIGTA")
+
 Logo blog ini memakai dua file SVG di `src/assets/img/`:
 
 - `digta-blog-lockup.svg`: logo lengkap (ikon dan tulisan) yang tampil di navbar.

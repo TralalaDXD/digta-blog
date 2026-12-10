@@ -2,8 +2,15 @@
   "name": "DIGTA Blog",
   "tagline": "Catatan dari DIGTA",
   "description": "Tutorial web statis, SEO dasar, desain kartu ucapan, dan catatan seputar membangun blog sendiri.",
-  "url": "",
+  "url": "https://blog.digta.my.id",
   "mainSite": "https://digta.my.id",
+  "author": "DIGTA",
+  "locale": "id_ID",
+  "timezone": "+07:00",
+  "themeColor": "#052C65",
+  "defaultImage": "/assets/img/og-default.jpg",
+  "defaultImageAlt": "DIGTA Blog, Catatan dari DIGTA",
+  "logoImage": "/assets/img/apple-touch-icon.png",
   "menu": [
     { "label": "Beranda", "href": "" },
     { "label": "Artikel", "href": "#artikel" },
@@ -11,11 +18,18 @@
     { "label": "digta.my.id", "href": "https://digta.my.id", "button": true }
   ],
   "postsPerPage": 4,
+  "relatedPosts": 3,
+  "tocMinHeadings": 2,
+  "diary": {
+    "topic": "Diary",
+    "fontsUrl": "https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap"
+  },
   "defaultColor": "#0D6EFD",
   "topicColors": {
     "Kustomisasi": "#0D6EFD",
     "Desain": "#0F7B6C",
     "Panduan": "#084298",
-    "Deploy": "#B35C00"
+    "Deploy": "#B35C00",
+    "Diary": "#7A2EC9"
   }
 }
