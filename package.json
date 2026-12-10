@@ -1,0 +1,11 @@
+{
+  "name": "digta-blog",
+  "private": true,
+  "description": "Blog statis DIGTA: Markdown ke HTML, deploy Cloudflare Workers dan GitHub Pages.",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "dependencies": {
+    "marked": "18.0.10"
+  }
+}

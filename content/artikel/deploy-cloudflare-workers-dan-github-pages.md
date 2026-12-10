@@ -2,6 +2,7 @@
 title: Deploy ke Cloudflare Workers dan GitHub Pages
 description: Satu proyek yang sama bisa dipasang di Cloudflare Workers dan GitHub Pages dengan script build yang sama.
 date: 2026-12-03
+updated: 2026-12-12
 topics: [Deploy, Panduan]
 ---
 
@@ -11,7 +12,7 @@ Blog ini dibangun oleh satu script, `scripts/build.mjs`, yang menghasilkan folde
 
 File `wrangler.jsonc` sudah menunjuk ke folder `dist`. Di dashboard Cloudflare, hubungkan repo GitHub, lalu isi:
 
-- Build command: `node scripts/build.mjs`
+- Build command: `npm install && npm run build`
 - Deploy command: `npx wrangler deploy`
 
 Setiap `git push` memicu build dan deploy otomatis. Halaman yang tidak ditemukan memakai `404.html`.
@@ -30,4 +31,4 @@ Untuk `blog.digta.my.id` di GitHub Pages, buat file `public/CNAME` berisi nama d
 
 ## Menguji di komputer
 
-Jalankan `node scripts/build.mjs`, lalu buka folder `dist` lewat server lokal seperti `npx serve dist`. Membuka `index.html` langsung dengan `file://` tidak disarankan.
+Jalankan `npm install` sekali, lalu `npm run build`, kemudian buka folder `dist` lewat server lokal seperti `npx serve dist`. Membuka `index.html` langsung dengan `file://` tidak disarankan.

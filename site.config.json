@@ -40,12 +40,12 @@
   },
   "defaultColor": "#0D6EFD",
   "topicColors": {
-    "Digta": "#7c2ae8",
     "Kustomisasi": "#0D6EFD",
     "Desain": "#0F7B6C",
     "Panduan": "#084298",
-    "Deploy": "#B35C00",
-    "Diary": "#7A2EC9",
+    "Deploy": "#FFA000",
+    "Diary": "#5D4037",
+    "Digta": "#7A2EC9",
     "Sastra": "#B0306A"
   }
 }

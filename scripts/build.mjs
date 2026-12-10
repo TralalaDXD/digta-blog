@@ -5,6 +5,7 @@
  */
 import { readdir, readFile, writeFile, mkdir, cp, rm, access } from "node:fs/promises";
 import { readFileSync, existsSync } from "node:fs";
+import { Marked } from "marked";
 
 const SRC = "src", CONTENT = "content/artikel", OUT = "dist";
 const cfg = JSON.parse(await readFile("site.config.json", "utf8"));
@@ -70,52 +71,37 @@ function parseFront(raw) {
   return { meta, body: m[2] };
 }
 
-/* ---------- markdown mini ---------- */
+/* ---------- markdown (pustaka marked, mode GFM) ---------- */
 const fixUrl = (u, root) => (u.startsWith("/") && !u.startsWith("//") ? root + u.slice(1) : u);
-function inline(s, ctx) {
-  const codes = [];
-  s = esc(s).replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
-  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;(.*?)&quot;)?\)/g, (_, alt, src, t) => {
-    const f = localFile(src), dim = f && imgSize(f), first = ctx.img++ === 0;
-    return `<img src="${fixUrl(src, ctx.root)}" alt="${alt}"${t ? ` title="${t}"` : ""}${dim ? ` width="${dim.w}" height="${dim.h}"` : ""}${first ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
+// ctx: { root, img (penghitung gambar), ids (id judul unik), heads (untuk daftar isi), breaks (Sastra) }
+function markdown(md, ctx) {
+  const m = new Marked({ gfm: true, breaks: !!ctx.breaks });
+  m.use({
+    renderer: {
+      heading({ tokens, depth }) {
+        const html = this.parser.parseInline(tokens);
+        const text = decode(stripTags(html));
+        let id = slugify(text) || "bagian", k = id, c = 1;
+        while (ctx.ids.has(k)) k = `${id}-${++c}`;
+        ctx.ids.add(k);
+        if (depth === 2 || depth === 3) ctx.heads.push({ n: depth, id: k, text });
+        return `<h${depth} id="${k}">${html}</h${depth}>\n`;
+      },
+      image({ href, title, text }) {
+        const f = localFile(href), dim = f && imgSize(f), first = ctx.img++ === 0;
+        return `<img src="${esc(fixUrl(href, ctx.root))}" alt="${esc(decode(text))}"${title ? ` title="${esc(decode(title))}"` : ""}${dim ? ` width="${dim.w}" height="${dim.h}"` : ""}${first ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
+      },
+      link({ href, title, tokens }) {
+        const ext = /^https?:/.test(href);
+        return `<a href="${esc(fixUrl(href, ctx.root))}"${title ? ` title="${esc(decode(title))}"` : ""}${ext ? ' rel="noopener"' : ""}>${this.parser.parseInline(tokens)}</a>`;
+      },
+    },
   });
-  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => `<a href="${fixUrl(u, ctx.root)}"${/^https?:/.test(u) ? ' rel="noopener"' : ""}>${t}</a>`);
-  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
-  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
-}
-const LI = /^\s*([-*]|\d+\.)\s+/;
-// ctx: { root, img (penghitung gambar), ids (id judul unik), heads (untuk daftar isi) }
-function markdown(md, ctx, top = true) {
-  const L = md.replace(/\r/g, "").split("\n"), out = []; let i = 0;
-  while (i < L.length) {
-    const l = L[i]; let m;
-    if (/^```/.test(l)) {
-      const lang = l.slice(3).trim(), buf = []; i++;
-      while (i < L.length && !/^```/.test(L[i])) buf.push(L[i++]);
-      i++; out.push(`<pre><code${lang ? ` class="lang-${esc(lang)}"` : ""}>${esc(buf.join("\n"))}</code></pre>`); continue;
-    }
-    if (!l.trim()) { i++; continue; }
-    if ((m = l.match(/^(#{1,4})\s+(.*)$/))) {
-      const n = m[1].length, html = inline(m[2], ctx);
-      let id = slugify(stripTags(html)) || "bagian", k = id, c = 1;
-      while (ctx.ids.has(k)) k = `${id}-${++c}`;
-      ctx.ids.add(k);
-      if (top && (n === 2 || n === 3)) ctx.heads.push({ n, id: k, text: stripTags(html) });
-      out.push(`<h${n} id="${k}">${html}</h${n}>`); i++; continue;
-    }
-    if (/^---+\s*$/.test(l)) { out.push("<hr>"); i++; continue; }
-    if (/^>\s?/.test(l)) { const b = []; while (i < L.length && /^>\s?/.test(L[i])) b.push(L[i++].replace(/^>\s?/, "")); out.push(`<blockquote>${markdown(b.join("\n"), ctx, false)}</blockquote>`); continue; }
-    if (LI.test(l)) {
-      const tag = /^\s*\d+\./.test(l) ? "ol" : "ul", items = [];
-      while (i < L.length && LI.test(L[i])) items.push(L[i++].replace(LI, ""));
-      out.push(`<${tag}>${items.map((t) => `<li>${inline(t, ctx)}</li>`).join("")}</${tag}>`); continue;
-    }
-    const p = [];
-    while (i < L.length && L[i].trim() && !/^(```|#{1,4}\s|>|---+\s*$)/.test(L[i]) && !LI.test(L[i])) p.push(L[i++]);
-    if (!p.length) p.push(L[i++]);
-    out.push(`<p>${ctx.breaks ? p.map((x) => inline(x, ctx)).join("<br>\n") : inline(p.join(" "), ctx)}</p>`);
-  }
-  return out.join("\n");
+  return m.parse(md)
+    // tabel lebar bisa digulir ke samping di ponsel
+    .replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, "</table></div>")
+    // butir checklist diberi class agar bulatan daftar disembunyikan
+    .replace(/<li>(\s*<p>)?(\s*)<input /g, (_, p, sp) => `<li class="task">${p || ""}${sp}<input `);
 }
 
 /* ---------- baca artikel ---------- */

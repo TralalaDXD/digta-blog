@@ -25,8 +25,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Pasang dependensi
+        run: npm install --no-audit --no-fund
       - name: Bangun blog
-        run: node scripts/build.mjs
+        run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,6 +1,6 @@
 # DIGTA Blog
 
-Blog statis tanpa framework dan tanpa dependensi. Artikel ditulis dalam Markdown, lalu `scripts/build.mjs` membuat semua HTML-nya, lengkap dengan meta SEO, data terstruktur, sitemap, daftar isi, dan artikel terkait. Bisa di-deploy ke **Cloudflare Workers** dan **GitHub Pages** dari kode yang sama.
+Blog statis tanpa framework. Satu-satunya dependensi adalah [marked](https://marked.js.org) untuk membaca Markdown. Artikel ditulis dalam Markdown, lalu `scripts/build.mjs` membuat semua HTML-nya, lengkap dengan meta SEO, data terstruktur, sitemap, daftar isi, dan artikel terkait. Bisa di-deploy ke **Cloudflare Workers** dan **GitHub Pages** dari kode yang sama.
 
 ## Daftar isi
 
@@ -21,6 +21,7 @@ Blog statis tanpa framework dan tanpa dependensi. Artikel ditulis dalam Markdown
 
 ```
 digta-blog/
+├─ package.json               Dependensi (marked) dan perintah npm run build
 ├─ site.config.json            Nama, url, menu, warna kategori, thumbnail default, font Diary, dll.
 ├─ scripts/build.mjs           Pembuat situs (node scripts/build.mjs)
 ├─ content/artikel/*.md        Artikel (satu file = satu artikel)
@@ -41,9 +42,12 @@ digta-blog/
 ## Perintah
 
 ```bash
-node scripts/build.mjs      # membuat folder dist/
+npm install                 # sekali saja: memasang marked ke node_modules/
+npm run build               # membuat folder dist/ (sama dengan node scripts/build.mjs)
 npx serve dist              # opsional: melihat hasil di komputer
 ```
+
+Butuh Node.js 18 atau lebih baru.
 
 Membuka `dist/index.html` langsung dengan `file://` tidak disarankan. Gunakan server lokal.
 
@@ -83,7 +87,29 @@ Gambar di isi: `![alt](/assets/img/foto.webp "judul")`. Tanda `/` di awal berart
 
 Build otomatis menambahkan `width` dan `height` asli pada gambar PNG, JPG, GIF, dan WebP lokal (mencegah tata letak bergeser). Gambar pertama dimuat segera (`fetchpriority="high"`), gambar berikutnya dimuat saat digulir (`loading="lazy"`).
 
-Markdown yang didukung: judul, paragraf, tebal, miring, daftar, kutipan, blok kode, tautan, gambar, dan garis pemisah. HTML mentah dan tabel belum didukung. Beri satu baris kosong antara gambar dan paragraf berikutnya agar keduanya terpisah.
+### Sintaks Markdown
+
+Markdown dibaca oleh pustaka **marked** dalam mode GFM (gaya GitHub):
+
+| Sintaks | Contoh |
+|---|---|
+| Judul | `## Subjudul`, `### Sub-subjudul` (sampai `######`) |
+| Tebal, miring | `**tebal**` atau `__tebal__`, `*miring*` atau `_miring_` |
+| Coret | `~~teks~~` |
+| Kode | `` `kode` `` dan blok ```` ``` ```` |
+| Daftar bertingkat | sub-poin menjorok **dua spasi** di bawah poin induk |
+| Checklist | `- [x] selesai`, `- [ ] belum` |
+| Tabel | baris `\| a \| b \|` dengan pemisah `\|---\|---\|`; perataan `:---` kiri, `---:` kanan, `:---:` tengah |
+| Kutipan, garis | `> kutipan`, `---` |
+| Escape | `\*bintang\*` agar tanda tampil apa adanya |
+| Tautan otomatis | `<https://digta.my.id>` atau tulis URL langsung |
+| HTML mentah | ikut tampil apa adanya |
+
+Checklist di halaman hanya tampilan (tidak bisa dicentang pembaca). Tabel lebar bisa digulir ke samping di ponsel. Catatan kaki `[^1]` belum didukung.
+
+Build menyesuaikan hasil marked dengan fitur blog: id judul unik untuk daftar isi, path gambar dan tautan berawalan `/`, ukuran gambar otomatis, `rel="noopener"` di tautan luar, dan patahan baris untuk Sastra. Penyesuaian ini ada di fungsi `markdown()` pada `scripts/build.mjs`. Tampilan checklist, tabel, dan coret ada di bagian "sintaks GFM" pada `style.css`.
+
+Beri satu baris kosong antara gambar dan paragraf berikutnya agar keduanya terpisah.
 
 ## Thumbnail dan gambar share
 
@@ -201,9 +227,9 @@ Tampil di akhir artikel. Urutan dipilih dari jumlah kategori yang sama, lalu kat
 
 ## Deploy dan file yang tidak ikut terdeploy
 
-**Cloudflare Workers:** hubungkan repo di dashboard, lalu isi Build command `node scripts/build.mjs` dan Deploy command `npx wrangler deploy`.
+**Cloudflare Workers:** hubungkan repo di dashboard, lalu isi Build command `npm install && npm run build` dan Deploy command `npx wrangler deploy`. Jika Build command sebelumnya `node scripts/build.mjs`, **wajib diganti**, karena tanpa `npm install` build gagal mencari `marked`.
 
-`wrangler.jsonc` hanya mengunggah folder `dist/`. Jadi `content/`, `scripts/`, `README.md`, `site.config.json`, dan `.github/` tidak pernah ikut terdeploy. Sebagai pengaman tambahan, build menulis `dist/.assetsignore` yang mengecualikan file berikut walau sempat tersalin ke `dist/`:
+`wrangler.jsonc` hanya mengunggah folder `dist/`. Jadi `content/`, `scripts/`, `node_modules/`, `package.json`, `README.md`, `site.config.json`, dan `.github/` tidak pernah ikut terdeploy. Sebagai pengaman tambahan, build menulis `dist/.assetsignore` yang mengecualikan file berikut walau sempat tersalin ke `dist/`:
 
 ```
 .assetsignore  .DS_Store  Thumbs.db  *.md  *.map  *.psd  *.ai  *.fig  *.xcf  *.sketch
@@ -211,7 +237,7 @@ Tampil di akhir artikel. Urutan dipilih dari jumlah kategori yang sama, lalu kat
 
 Untuk menambah pengecualian, ubah daftar di bagian akhir `scripts/build.mjs` (baris yang menulis `.assetsignore`). Formatnya sama seperti `.gitignore`. Hindari menyimpan file sumber desain di `src/assets/`, karena isi folder itu disalin ke `dist/`.
 
-**GitHub Pages:** Settings, Pages, Source, **GitHub Actions**. Untuk domain sendiri, buat `public/CNAME` berisi nama domain. Canonical tetap mengarah ke `url` di `site.config.json`, jadi mesin pencari tahu alamat utamanya.
+**GitHub Pages:** Settings, Pages, Source, **GitHub Actions**. Workflow sudah menjalankan `npm install` sebelum build. Untuk domain sendiri, buat `public/CNAME` berisi nama domain. Canonical tetap mengarah ke `url` di `site.config.json`, jadi mesin pencari tahu alamat utamanya.
 
 Semua path di halaman relatif, jadi aman di alamat dengan subfolder repo.
 
@@ -230,6 +256,7 @@ Semua path di halaman relatif, jadi aman di alamat dengan subfolder repo.
 - Gaya khusus kategori Diary (judul Caveat, isi Lora).
 - `dist/.assetsignore` untuk Cloudflare Workers.
 - Gambar contoh dikonversi dari PNG 1,8 MB ke WebP 140 KB.
+- Parser Markdown diganti pustaka **marked** (GFM): checklist, daftar bertingkat, tabel, coret, `_miring_`, `__tebal__`, escape, tautan otomatis, HTML mentah. Ditambahkan `package.json`; workflow GitHub dan Build command Cloudflare kini menjalankan `npm install`.
 - Contoh artikel Diary: `content/artikel/catatan-pertama-di-blog-ini.md` (boleh dihapus).
 - Gaya Sastra (sub-Diary): isi full Caveat, rata tengah, patahan baris dipertahankan, tanpa daftar isi. Contoh: `content/artikel/sajak-hujan.md` (boleh dihapus).
 - Huruf besar di awal paragraf (drop cap) Diary dihapus; huruf pertama kembali normal.
@@ -237,4 +264,4 @@ Semua path di halaman relatif, jadi aman di alamat dengan subfolder repo.
 ## Catatan
 
 - Artikel di `content/artikel/` hanya contoh tentang kustomisasi blog ini. Hapus atau ganti dengan tulisan Anda.
-- Belum ada: RSS, halaman statis per topik, tombol bagikan, dan tabel Markdown.
+- Belum ada: RSS, halaman statis per topik, tombol bagikan, catatan kaki Markdown, halaman Tentang/Kontak, dan 404 HTML mandiri.
