@@ -4,6 +4,7 @@ description: Satu proyek yang sama bisa dipasang di Cloudflare Workers dan GitHu
 date: 2026-12-03
 updated: 2026-12-12
 topics: [Deploy, Panduan]
+draft: true
 ---
 
 Blog ini dibangun oleh satu script, `scripts/build.mjs`, yang menghasilkan folder `dist/`. Folder itulah yang di-deploy, baik ke Cloudflare maupun GitHub.

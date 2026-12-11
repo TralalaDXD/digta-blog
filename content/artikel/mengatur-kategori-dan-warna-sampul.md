@@ -3,6 +3,7 @@ title: Mengatur Kategori dan Warna Sampul
 description: Satu artikel boleh punya beberapa kategori. Kategori pertama menentukan warna sampul di daftar.
 date: 2026-12-05
 topics: [Kustomisasi]
+draft: true
 ---
 
 Kategori ditulis sebagai daftar di bagian atas file artikel:

@@ -3,6 +3,7 @@ title: Catatan Pertama di Blog Ini
 description: Contoh artikel kategori Diary. Judulnya memakai huruf tulisan tangan dan isinya memakai huruf serif.
 date: 2026-12-10
 topics: [Diary]
+draft: true
 ---
 
 Ini contoh artikel berkategori Diary. Begitu sebuah artikel punya topik `Diary`, tampilannya berubah sendiri: judul memakai huruf tulisan tangan Caveat dan isi memakai huruf serif Lora.

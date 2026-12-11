@@ -3,6 +3,7 @@ title: Mengubah Warna Tema Lewat Variabel CSS
 description: Seluruh warna blog dikendalikan oleh beberapa variabel di bagian atas style.css, untuk mode terang dan gelap.
 date: 2026-12-07
 topics: [Kustomisasi, Desain]
+draft: true
 ---
 
 Semua warna blog berasal dari variabel CSS di bagian atas `src/assets/css/style.css`. Cukup ubah nilainya, dan seluruh halaman ikut berubah.

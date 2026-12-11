@@ -4,6 +4,7 @@ description: Setiap artikel adalah satu file .md di content/artikel, dengan data
 date: 2026-12-06
 updated: 2026-12-12
 topics: [Panduan, Kustomisasi]
+draft: true
 ---
 
 Artikel ditulis sebagai file Markdown di folder `content/artikel/`. Nama file menjadi alamat artikel, misalnya `resep-kopi.md` tampil di `/artikel/resep-kopi/`.

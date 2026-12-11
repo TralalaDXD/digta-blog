@@ -3,6 +3,7 @@ title: Cara Mengganti Logo Blog
 description: Dua file SVG di folder aset cukup ditimpa, dan versi gelap logo dibuat otomatis saat build.
 date: 2026-12-08
 topics: [Kustomisasi, Desain]
+draft: true
 ---
 ![Panduan mengganti logo DIGTA](/assets/img/menambahkan-gambar-di-markdown.webp "Tutorial Logo DIGTA")
 

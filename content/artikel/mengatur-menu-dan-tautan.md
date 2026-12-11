@@ -3,6 +3,7 @@ title: Mengatur Menu dan Tautan di Navbar
 description: Menu, judul, dan jumlah artikel per halaman diatur dari satu file, site.config.json.
 date: 2026-12-04
 topics: [Kustomisasi, Panduan]
+draft: true
 ---
 
 Sebagian besar pengaturan blog ada di `site.config.json` di folder utama.
