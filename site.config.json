@@ -12,9 +12,9 @@
   "defaultImageAlt": "DIGTA Blog, Catatan dari DIGTA",
   "logoImage": "/assets/img/apple-touch-icon.png",
   "topicImages": {
-    "Sastra": "/assets/img/kategori/sastra.png",
+    "Sastra": "/assets/img/kategori/digta-sastra-light.jpg",
     "Kustomisasi": "/assets/img/kategori/kustomisasi.png",
-    "Diary": "/assets/img/kategori/diary.png",
+    "Diary": "/assets/img/kategori/digta-diary-light.jpg",
     "Digta": "/assets/img/kategori/digta.png"
   },
   "menu": [
