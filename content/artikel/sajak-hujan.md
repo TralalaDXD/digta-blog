@@ -2,7 +2,7 @@
 title: Hujan di Jendela
 description: Contoh sajak pendek kategori Sastra. Isi memakai huruf tulisan tangan dan patahan baris dipertahankan.
 date: 2026-12-11
-topics: [Diary, Sastra]
+topics: [Sastra]
 ---
 
 Hujan turun pelan

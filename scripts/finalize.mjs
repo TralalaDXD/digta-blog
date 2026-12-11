@@ -72,7 +72,7 @@ await writeFile(path.join(OUT, "404.html"), `<!doctype html>
   <main>
     <img src="https://blog.digta.my.id/assets/img/digta-blog-lockup.svg" alt="DIGTA Blog">
     <h1>Halaman tidak ditemukan</h1>
-    <a href="./">Kembali ke beranda</a>
+    <a href="/">Kembali ke beranda</a>
   </main>
 </body>
 </html>

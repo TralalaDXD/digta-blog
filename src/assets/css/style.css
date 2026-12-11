@@ -146,8 +146,11 @@ a{color:var(--link)}
 .rel-item strong{font:700 15.5px/1.35 var(--sans)}
 .rel-item .rd{font-size:12.5px;color:var(--muted)}
 
+/* huruf bersama Diary & Sastra (dimuat lewat Google Fonts di halaman artikelnya) */
+.is-diary,.is-sastra{--hand:"Caveat","Segoe Print","Bradley Hand",cursive;--serif:"Lora",Georgia,"Times New Roman",serif}
+
 /* artikel kategori Diary: judul tulisan tangan (Caveat), isi serif (Lora) */
-.is-diary{--hand:"Caveat","Segoe Print","Bradley Hand",cursive;--serif:"Lora",Georgia,"Times New Roman",serif;--diary:#7A2EC9}
+.is-diary{--diary:#7A2EC9}
 :root[data-theme="dark"] .is-diary{--diary:#C9A6FF}
 .is-diary .art h1{font:700 clamp(40px,7vw,58px)/1.05 var(--hand);color:var(--diary);letter-spacing:.2px}
 .is-diary .prose{font-family:var(--serif);font-size:18px;line-height:1.85}
@@ -157,8 +160,11 @@ a{color:var(--link)}
 .is-diary .toc{border-left-color:var(--diary)}
 .is-diary .toc summary,.is-diary .related h2{font:700 24px/1.2 var(--hand)}
 
-/* sub-Diary Sastra: isi full tulisan tangan, baris sajak dipertahankan */
-.is-sastra .art h1{font:var(--hand);text-align:center}
+/* kategori Sastra (terpisah dari Diary): isi full tulisan tangan, baris sajak dipertahankan */
+.is-sastra{--sastra:#B0306A}
+:root[data-theme="dark"] .is-sastra{--sastra:#F29BC1}
+.is-sastra .art h1{font:var(--hand);text-align:center;color:var(--sastra)}
+.is-sastra .related h2{font:700 24px/1.2 var(--hand)}
 .is-sastra .prose{font:500 24px/1.6 var(--hand);max-width:32em;margin-inline:auto;text-align:center}
 .is-sastra .prose p{margin:0 0 1.5em}
 .is-sastra .prose blockquote{font-style:normal}

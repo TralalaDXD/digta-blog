@@ -158,7 +158,7 @@ for (const f of (await readdir(CONTENT)).filter((f) => f.endsWith(".md"))) {
     author: meta.author || cfg.author || cfg.name,
     topics, words, image, html, heads: ctx.heads,
     toc: !isOff(meta.toc), related: !isOff(meta.related),
-    diary: has(DIARY) || sastra, sastra,
+    diary: has(DIARY), sastra,
     description: meta.description || text.replace(/\s+/g, " ").trim().slice(0, 155),
     minutes: Math.max(1, Math.round(words / 200)),
   });
@@ -251,7 +251,11 @@ function homePage() {
   const feature = latest ? `<div class="wrap pull"><a class="feature" href="artikel/${latest.slug}/">
   ${cover(latest, true)}
   <div class="txt"><span class="pill new">Terbaru</span><h2>${esc(latest.title)}</h2><p>${esc(latest.description)}</p>${meta(latest)}</div></a></div>` : "";
-  const items = posts.map((p) => `<a class="item"${p === latest ? ' data-latest="1"' : ""} href="artikel/${p.slug}/" data-topics="${esc(p.topics.join("|"))}" data-q="${esc((p.title + " " + p.description + " " + p.topics.join(" ")).toLowerCase())}">
+  // tampilan awal tanpa menunggu JS: artikel terbaru (sudah di kartu besar) dan kartu di luar halaman 1 diberi hidden,
+  // jadi thumbnail-nya tidak sempat diunduh. site.js tetap mengatur ulang saat filter/cari/pindah halaman.
+  const per = cfg.postsPerPage || 6;
+  const firstPage = new Set(posts.filter((p) => p !== latest).slice(0, per));
+  const items = posts.map((p) => `<a class="item"${p === latest ? ' data-latest="1"' : ""}${firstPage.has(p) ? "" : " hidden"} href="artikel/${p.slug}/" data-topics="${esc(p.topics.join("|"))}" data-q="${esc((p.title + " " + p.description + " " + p.topics.join(" ")).toLowerCase())}">
     ${cover(p)}
     <div class="b">${meta(p)}<h3>${esc(p.title)}</h3><p>${esc(p.description)}</p></div></a>`).join("\n");
   const topics = [["Semua", posts.length], ...Object.entries(cnt)].map(([t, n]) => `<li><button type="button" data-t="${esc(t)}" aria-pressed="${t === "Semua"}"><span>${esc(t)}</span><span class="n">${n}</span></button></li>`).join("");
@@ -264,7 +268,7 @@ ${feature}
 <div class="wrap cols" id="artikel">
   <section aria-label="Daftar artikel">
     <div class="head"><h2>Artikel lainnya</h2><span class="count" id="count" aria-live="polite"></span></div>
-    <div class="list" id="list" data-per="${cfg.postsPerPage || 6}">${items}</div>
+    <div class="list" id="list" data-per="${per}">${items}</div>
     <div class="empty" id="empty" hidden><strong>Artikel tidak ditemukan</strong><br><span>Coba kata kunci lain atau pilih topik “Semua”.</span></div>
     <nav class="pager" id="pager" aria-label="Halaman"></nav>
   </section>
@@ -336,7 +340,7 @@ ${relatedHtml(p)}
       { "@type": "ListItem", position: 3, name: p.title, item: url },
     ] }] : []),
   ];
-  const fonts = p.diary && cfg.diary?.fontsUrl
+  const fonts = (p.diary || p.sastra) && cfg.diary?.fontsUrl
     ? `<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="${esc(cfg.diary.fontsUrl)}">\n` : "";
   return layout({ title: `${p.title} | ${cfg.name}`, desc: p.description, root: "../../", body, path: `artikel/${p.slug}/`, type: "article",
     ld, image: p.image, article: p, bodyClass: [p.diary && "is-diary", p.sastra && "is-sastra"].filter(Boolean).join(" "), head: fonts });
