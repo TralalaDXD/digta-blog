@@ -2,7 +2,7 @@
 title: Beginilah Keseharian Mbak AI di Tim DIGTA
 description: Di balik layar DIGTA, ada satu sosok yang kelihatannya selalu siap membantu. Namanya Mbak AI. Tapi jangan tertipu oleh kesan profesionalnya.
 date: 2026-12-12
-topics: [Digta]
+topics: [Fiksi, Digta]
 ---
 ![Keseharian Mbak AI di Tim DIGTA](\assets\img\artikel\keseharian-mbak-ai-di-tim-digta.jpg "Keseharian Mbak AI di Tim DIGTA")
 
