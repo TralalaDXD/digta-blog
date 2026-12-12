@@ -126,4 +126,4 @@ Sampai saat itu tiba, satu prinsip tetap berlaku:
 
 > _DIGTA, IDE BOLEH GILA TAPI EKSEKUSI TETAP HARUS WARAS._
 
-Catatan: Mbak AI, Mbak Mini, dan Mas Claude adalah karakter fiksi yang terinspirasi dari layanan AI. Percakapan dan kejadian dalam tulisan ini diolah untuk kebutuhan cerita di semesta fiksi DIGTA. Untuk lebih tau siapa dibalik sosok mereka? lihat di [Personel Tim DGTA](https://blog.digta/artikel/anggota-personel-tim-digta/)
+Catatan: Mbak AI, Mbak Mini, dan Mas Claude adalah karakter fiksi yang terinspirasi dari layanan AI. Percakapan dan kejadian dalam tulisan ini diolah untuk kebutuhan cerita di semesta fiksi DIGTA. Untuk lebih tau siapa dibalik sosok mereka? lihat di [Personel Tim DGTA](https://blog.digta.my.id/artikel/anggota-personel-tim-digta/)
