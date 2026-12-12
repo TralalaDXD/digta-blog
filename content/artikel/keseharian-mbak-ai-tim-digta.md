@@ -4,7 +4,7 @@ description: Di balik layar DIGTA, ada satu sosok yang kelihatannya selalu siap 
 date: 2026-12-12
 topics: [Fiksi, Digta]
 ---
-![Keseharian Mbak AI di Tim DIGTA](\assets\img\artikel\keseharian-mbak-ai-di-tim-digta.jpg "Keseharian Mbak AI di Tim DIGTA")
+![Keseharian Mbak AI di Tim DIGTA](assets\img\artikel\keseharian-mbak-ai-di-tim-digta.jpg "Keseharian Mbak AI di Tim DIGTA")
 
 ## Keseharian Mbak AI
 
