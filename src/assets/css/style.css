@@ -164,7 +164,7 @@ a{color:var(--link)}
 .is-sastra{--sastra:#B0306A}
 :root[data-theme="dark"] .is-sastra{--sastra:#F29BC1}
 .is-sastra .art h1{font:var(--hand);text-align:center;color:var(--sastra)}
-.is-sastra .related h2{font:700 24px/1.2 var(--hand)}
+.is-sastra .prose h2{font:700 42px/1.15 var(--hand);color:var(--sastra)}
 .is-sastra .prose{font:500 24px/1.6 var(--hand);max-width:32em;margin-inline:auto;text-align:center}
 .is-sastra .prose p{margin:0 0 1.5em}
 .is-sastra .prose blockquote{font-style:normal}
